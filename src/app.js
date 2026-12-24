@@ -83,7 +83,17 @@ export function registerHandlers(gladys, options = {}) {
   gladys.onDeviceUpdated(whenReady((device) => monitor.onDeviceCreated(device)));
   gladys.onDeviceDeleted(whenReady(async () => monitor.requestRefresh()));
 
-  gladys.onConfigUpdated(whenReady((newConfig) => monitor.reconfigure(normalizeConfig(newConfig))));
+  // Not behind whenReady's guard: saving the configuration is how a failed start is repaired.
+  gladys.onConfigUpdated(async (newConfig) => {
+    await ready;
+    const config = normalizeConfig(newConfig);
+    if (started) {
+      await monitor.reconfigure(config);
+      return;
+    }
+    await monitor.start(config);
+    started = true;
+  });
 
   gladys.onAction(
     CONFIG_ACTION,

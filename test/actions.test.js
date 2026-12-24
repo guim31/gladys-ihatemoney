@@ -251,3 +251,32 @@ test('a refused code on one project is told for that project', async (t) => {
   assert.equal(ack.success, false);
   assert.match(ack.error.en, /private code of the project Vacances Valais/);
 });
+
+test('an unconfirmed expense that was not created does not silence the same one entered later', async (t) => {
+  const w = await world(t);
+  w.api.create = 502;
+  assert.equal((await add(w, { description: 'Gaz' })).success, false);
+  assert.equal(w.monitor.data.pending.length, 1);
+  w.api.create = 'ok';
+  // A reading well after the failure, without the expense: never created.
+  await cycle(w);
+  assert.deepEqual(w.monitor.data.pending, []);
+  w.api.addBill('lilas', { what: 'Gaz', payer: 4, owers: [4, 5, 6], amount: 12.5 });
+  await cycle(w);
+  assert.deepEqual(
+    w.fake.sceneEvents.map((event) => event.data.description),
+    ['Gaz'],
+  );
+});
+
+test('the fingerprint of an expense in flight survives a restart', async (t) => {
+  const w = await world(t);
+  w.api.create = 'timeout';
+  await add(w, { description: 'Perdue' });
+  await w.store.flush();
+  const restarted = await createWorld({ dataDir: w.dataDir, clock: w.clock, api: w.api });
+  t.after(() => restarted.app.stop());
+  await cycle(restarted);
+  assert.equal(restarted.fake.sceneEvents.length, 0);
+  assert.deepEqual(restarted.monitor.data.pending, []);
+});

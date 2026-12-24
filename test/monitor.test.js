@@ -322,3 +322,51 @@ test('every project removed: the Discover list is emptied', async (t) => {
   await w.fake.configUpdated({ server_url: SERVER });
   assert.equal(w.fake.discoveredDevices.length, 0);
 });
+
+test('an answer too large for one project does not stop the reading of the others', async (t) => {
+  const clock = createClock();
+  const api = createApi(clock);
+  const request = api.request;
+  api.request = async (url, options) => {
+    if (String(url).endsWith('/lilas/bills')) {
+      const { NetworkError } = await import('../src/http.js');
+      throw new NetworkError('Response too large', { code: 'ETOOBIG', maybeSent: true });
+    }
+    return request(url, options);
+  };
+  const w = await world(t, { config: TWO_PROJECTS, clock, api });
+  assert.equal(w.monitor.projects[1].problem, null);
+  assert.ok(deviceOf(w, 'vacances'));
+});
+
+test('a configuration saved after a failed start starts the integration', async (t) => {
+  const clock = createClock();
+  const api = createApi(clock);
+  const gladys = createFakeGladys({ config: CONFIG });
+  const getConfig = gladys.getConfig.bind(gladys);
+  let calls = 0;
+  gladys.getConfig = async () => {
+    // The fake reads it once on connect; the integration's own read fails.
+    calls += 1;
+    if (calls > 1) {
+      throw new Error('unreadable');
+    }
+    return getConfig();
+  };
+  const app = registerHandlers(gladys, {
+    store: new Store(mkdtempSync(join(tmpdir(), 'gladys-ihatemoney-'))),
+    request: api.request,
+    timers: false,
+    now: clock.now,
+  });
+  t.after(() => app.stop());
+  await gladys.connect();
+  await app.ready;
+  const refused = await gladys.fake.action('check_now', {});
+  assert.equal(refused.success, false);
+  gladys.getConfig = getConfig;
+  await gladys.fake.configUpdated(CONFIG);
+  await app.monitor.running;
+  assert.equal(gladys.fake.connectionStatus.connected, true);
+  assert.equal(gladys.fake.discoveredDevices.length, 1);
+});

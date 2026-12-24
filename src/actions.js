@@ -173,8 +173,10 @@ export async function addExpense(monitor, fields = {}) {
   // In flight until the answer, and kept when unconfirmed: the reading that
   // finds this expense (during the request, or after a lost answer) records
   // it as added by a scene, and fires nothing.
-  const pending = { key, at: now };
+  const pending = { key, project: project.id, at: now };
   monitor.data.pending.push(pending);
+  // On disk before the answer: a restart during the request keeps it.
+  monitor.store.save(monitor.data);
   const forget = () => {
     monitor.data.pending = monitor.data.pending.filter((item) => item !== pending);
   };
@@ -193,6 +195,7 @@ export async function addExpense(monitor, fields = {}) {
     if (err.maybeSent !== false) {
       // Kept in the attempts: the same expense stays refused for two minutes.
       logger.warn(`Add expense in project ${entry.slot}: not confirmed (${kind}), not sent again`);
+      pending.failedAt = monitor.now();
       monitor.store.save(monitor.data);
       fail('uncertain');
     }

@@ -28,10 +28,12 @@ export class IhmError extends Error {
    * @param {boolean} [details.maybeSent] whether a write may have reached the server
    * @param {string[]} [details.fields] fields refused by the form (HTTP 400)
    */
-  constructor(message, { kind, status, maybeSent = true, fields = [] }) {
+  constructor(message, { kind, status, code, maybeSent = true, fields = [] }) {
     super(message);
     this.name = 'IhmError';
     this.kind = kind;
+    // The network error code (ECONNREFUSED, ETIMEDOUT…), when there is one.
+    this.code = code;
     this.status = status;
     this.maybeSent = maybeSent;
     this.fields = fields;
@@ -76,6 +78,7 @@ export class IhmClient {
       throw new IhmError(`I Hate Money unreachable: ${err.message}`, {
         // A redirect: the address is not the one of the server (http instead of https?).
         kind: err.code === 'EREDIRECT' ? 'badAnswer' : 'network',
+        code: err.code,
         maybeSent: err.maybeSent !== false,
       });
     }

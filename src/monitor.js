@@ -44,6 +44,18 @@ export const DEFAULT_TIMINGS = {
 // fires the most recent ones only: a scene per expense would flood.
 export const MAX_FIRED_PER_READING = 5;
 const CREATED_DAYS = 7;
+const SERVER_DOWN = new Set([
+  'ETIMEDOUT',
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+]);
+// An unconfirmed expense of the scene action missing from a reading that starts
+// this long after the failure was not created: its fingerprint is dropped.
+const FAILED_GRACE_MS = 60 * 1000;
 // How long an expense of the scene action not confirmed yet is expected in a reading.
 const PENDING_MS = DAY;
 
@@ -115,7 +127,11 @@ export class Monitor {
         ...emptyData(),
         projects: object(saved.projects),
         created: object(saved.created),
-        pending: Array.isArray(saved.pending) ? saved.pending : [],
+        pending: Array.isArray(saved.pending)
+          ? saved.pending.filter(
+              (item) => typeof item?.key === 'string' && Number.isFinite(item.at),
+            )
+          : [],
       };
     }
     this.configure(config);
@@ -280,7 +296,8 @@ export class Monitor {
           continue;
         }
         const err = await this.readProject(entry, now);
-        if (err?.kind === 'network') {
+        // The server itself out of reach (not an answer too large or cut, which is the project's).
+        if (err?.kind === 'network' && SERVER_DOWN.has(err.code)) {
           unreachable = entry.problem;
         }
       }
@@ -456,6 +473,14 @@ export class Monitor {
         this.data.created[bill.id] = now;
         return false;
       });
+    // The server answered after these failed requests, without their expense:
+    // never created, they must not silence the same expense entered later.
+    this.data.pending = this.data.pending.filter(
+      (item) =>
+        item.project !== entry.project.id ||
+        !Number.isFinite(item.failedAt) ||
+        now - item.failedAt < FAILED_GRACE_MS,
+    );
     this.data.projects[key] = { highWater: Math.max(known.highWater, maxId), seenAt: now };
     if (fresh.length > MAX_FIRED_PER_READING) {
       logger.info(

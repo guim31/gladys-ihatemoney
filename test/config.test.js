@@ -1,33 +1,72 @@
+// -----------------------------------------------------------------------------
+// The configuration as typed by the user: the address of the server, the
+// projects (identifier and private code, or an invitation link), the choices.
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, parseInvitation, parseServerUrl } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('parseServerUrl: http(s) only, no /api, no trailing slash, http by default', () => {
+  assert.equal(parseServerUrl('http://192.0.2.10:8000/'), 'http://192.0.2.10:8000');
+  assert.equal(parseServerUrl(' https://ihatemoney.org/api/ '), 'https://ihatemoney.org');
+  assert.equal(parseServerUrl('192.0.2.10:8000'), 'http://192.0.2.10:8000');
+  assert.equal(parseServerUrl('https://example.com/budget/'), 'https://example.com/budget');
+  for (const bad of ['', 'ftp://192.0.2.10', 'http://user:pass@192.0.2.10', 'http://', null]) {
+    assert.equal(parseServerUrl(bad), null, String(bad));
+  }
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('parseInvitation: the project and the token of an invitation link', () => {
+  assert.deepEqual(parseInvitation('https://ihatemoney.org/Coloc/join/WyJjb2xvYyJd.abc'), {
+    project: 'coloc',
+    token: 'WyJjb2xvYyJd.abc',
+  });
+  assert.equal(parseInvitation('my-private-code'), null);
+  assert.equal(parseInvitation(''), null);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('normalizeConfig: up to three projects, codes or invitation links, no duplicate', () => {
+  const config = normalizeConfig({
+    server_url: '192.0.2.10:8000',
+    project_1: ' Lilas ',
+    code_1: 'secret',
+    project_2: '',
+    code_2: 'http://192.0.2.10:8000/vacances/join/tok.en',
+    project_3: 'LILAS',
+    code_3: 'again',
+    refresh_interval: '15',
+    language: 'de',
+  });
+  assert.deepEqual(config, {
+    serverUrl: 'http://192.0.2.10:8000',
+    invalidUrl: false,
+    projects: [
+      { slot: 1, id: 'lilas', code: 'secret' },
+      { slot: 2, id: 'vacances', token: 'tok.en' },
+    ],
+    refreshMinutes: 15,
+    language: 'de',
+  });
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('normalizeConfig: defaults, and what is not understood', () => {
+  assert.deepEqual(normalizeConfig(undefined), {
+    serverUrl: null,
+    invalidUrl: false,
+    projects: [],
+    refreshMinutes: 5,
+    language: 'fr',
+  });
+  const odd = normalizeConfig({
+    server_url: 'gopher://x',
+    project_2: 'solo',
+    refresh_interval: '1',
+    language: 'it',
+  });
+  assert.equal(odd.invalidUrl, true);
+  // An identifier without its code is kept, to be told as incomplete.
+  assert.deepEqual(odd.projects, [{ slot: 2, id: 'solo', code: '' }]);
+  assert.equal(odd.refreshMinutes, 5);
+  assert.equal(odd.language, 'fr');
 });

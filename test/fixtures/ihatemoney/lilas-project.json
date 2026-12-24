@@ -1,0 +1,37 @@
+{
+  "id": "lilas",
+  "name": "Coloc des Lilas",
+  "contact_email": "someone@example.com",
+  "logging_preference": 1,
+  "members": [
+    {
+      "id": 4,
+      "name": "Camille",
+      "weight": 1.0,
+      "activated": true,
+      "balance": 754.2358333333333
+    },
+    {
+      "id": 5,
+      "name": "Léo",
+      "weight": 1.0,
+      "activated": true,
+      "balance": -303.2641666666667
+    },
+    {
+      "id": 6,
+      "name": "Alex",
+      "weight": 1.0,
+      "activated": true,
+      "balance": -305.7741666666667
+    },
+    {
+      "id": 7,
+      "name": "Sam",
+      "weight": 1.0,
+      "activated": false,
+      "balance": -145.19750000000002
+    }
+  ],
+  "default_currency": "EUR"
+}

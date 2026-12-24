@@ -1,177 +1,723 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "I Hate Money",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Your shared budgets from I Hate Money in Gladys: balances, new expenses, expenses added by scene.",
+    "fr": "Vos budgets partagés I Hate Money dans Gladys : soldes, nouvelles dépenses, ajout depuis une scène.",
+    "de": "Deine geteilten Budgets aus I Hate Money in Gladys: Salden, neue Ausgaben, Ausgaben aus Szenen.",
+    "es": "Sus presupuestos compartidos de I Hate Money en Gladys: saldos, gastos nuevos, gastos desde escenas."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-ihatemoney:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-ihatemoney/main/cover.png",
+  "categories": ["services"],
   "transports": ["local", "cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connection to I Hate Money",
+        "fr": "Connexion à I Hate Money",
+        "de": "Verbindung zu I Hate Money",
+        "es": "Conexión con I Hate Money"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The address of your I Hate Money server (or https://ihatemoney.org), then up to three projects: the identifier and the private code, or an invitation link.",
+        "fr": "L'adresse de votre serveur I Hate Money (ou https://ihatemoney.org), puis jusqu'à trois projets : l'identifiant et le code d'accès, ou un lien d'invitation.",
+        "de": "Die Adresse deines I-Hate-Money-Servers (oder https://ihatemoney.org), dann bis zu drei Projekte: Kennung und privater Code, oder ein Einladungslink.",
+        "es": "La dirección de su servidor I Hate Money (o https://ihatemoney.org) y hasta tres proyectos: el identificador y el código privado, o un enlace de invitación."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-ihatemoney/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "key": "server_url",
+      "type": "string",
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": "",
+      "label": {
+        "en": "Server address",
+        "fr": "Adresse du serveur",
+        "de": "Serveradresse",
+        "es": "Dirección del servidor"
+      },
+      "description": {
+        "en": "Address of the web interface, port included. Without the /api part.",
+        "fr": "Adresse de l'interface web, port compris. Sans la partie /api.",
+        "de": "Adresse der Weboberfläche, mit Port. Ohne den Teil /api.",
+        "es": "Dirección de la interfaz web, puerto incluido. Sin la parte /api."
+      },
+      "placeholder": {
+        "en": "e.g. http://192.168.1.20:8000",
+        "fr": "ex. http://192.168.1.20:8000",
+        "de": "z. B. http://192.168.1.20:8000",
+        "es": "p. ej. http://192.168.1.20:8000"
+      }
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "key": "project_1_section",
+      "type": "section",
+      "label": {
+        "en": "Project 1",
+        "fr": "Projet 1",
+        "de": "Projekt 1",
+        "es": "Proyecto 1"
+      }
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "project_1",
+      "type": "string",
       "required": false,
-      "default": "celsius",
+      "default": "",
+      "label": {
+        "en": "Project identifier",
+        "fr": "Identifiant du projet",
+        "de": "Projektkennung",
+        "es": "Identificador del proyecto"
+      },
+      "description": {
+        "en": "As in the address of the project: .../<identifier>/. Can stay empty with an invitation link.",
+        "fr": "Comme dans l'adresse du projet : .../<identifiant>/. Peut rester vide avec un lien d'invitation.",
+        "de": "Wie in der Adresse des Projekts: .../<Kennung>/. Kann mit einem Einladungslink leer bleiben.",
+        "es": "Como en la dirección del proyecto: .../<identificador>/. Puede quedar vacío con un enlace de invitación."
+      },
+      "placeholder": {
+        "en": "e.g. flatmates",
+        "fr": "ex. coloc",
+        "de": "z. B. wg",
+        "es": "p. ej. piso"
+      }
+    },
+    {
+      "key": "code_1",
+      "type": "secret",
+      "required": true,
+      "label": {
+        "en": "Private code or invitation link",
+        "fr": "Code d'accès ou lien d'invitation",
+        "de": "Privater Code oder Einladungslink",
+        "es": "Código privado o enlace de invitación"
+      },
+      "description": {
+        "en": "The private code of the project, or its invitation link (Invite people → Share an invitation link). Kept by Gladys, never logged.",
+        "fr": "Le code d'accès du projet, ou son lien d'invitation (Inviter des gens → Partager un lien d'invitation). Gardé par Gladys, jamais journalisé.",
+        "de": "Der private Code des Projekts oder sein Einladungslink (Leute einladen → Einladung verschicken). Von Gladys gespeichert, nie protokolliert.",
+        "es": "El código privado del proyecto, o su enlace de invitación (Invitar gente → Compartir enlace de invitación). Guardado por Gladys, nunca registrado."
+      }
+    },
+    {
+      "key": "project_2_section",
+      "type": "section",
+      "label": {
+        "en": "Project 2 (optional)",
+        "fr": "Projet 2 (facultatif)",
+        "de": "Projekt 2 (optional)",
+        "es": "Proyecto 2 (opcional)"
+      }
+    },
+    {
+      "key": "project_2",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "label": {
+        "en": "Project identifier",
+        "fr": "Identifiant du projet",
+        "de": "Projektkennung",
+        "es": "Identificador del proyecto"
+      },
+      "description": {
+        "en": "As in the address of the project: .../<identifier>/. Can stay empty with an invitation link.",
+        "fr": "Comme dans l'adresse du projet : .../<identifiant>/. Peut rester vide avec un lien d'invitation.",
+        "de": "Wie in der Adresse des Projekts: .../<Kennung>/. Kann mit einem Einladungslink leer bleiben.",
+        "es": "Como en la dirección del proyecto: .../<identificador>/. Puede quedar vacío con un enlace de invitación."
+      },
+      "placeholder": {
+        "en": "e.g. flatmates",
+        "fr": "ex. coloc",
+        "de": "z. B. wg",
+        "es": "p. ej. piso"
+      }
+    },
+    {
+      "key": "code_2",
+      "type": "secret",
+      "required": false,
+      "label": {
+        "en": "Private code or invitation link",
+        "fr": "Code d'accès ou lien d'invitation",
+        "de": "Privater Code oder Einladungslink",
+        "es": "Código privado o enlace de invitación"
+      },
+      "description": {
+        "en": "The private code of the project, or its invitation link (Invite people → Share an invitation link). Kept by Gladys, never logged.",
+        "fr": "Le code d'accès du projet, ou son lien d'invitation (Inviter des gens → Partager un lien d'invitation). Gardé par Gladys, jamais journalisé.",
+        "de": "Der private Code des Projekts oder sein Einladungslink (Leute einladen → Einladung verschicken). Von Gladys gespeichert, nie protokolliert.",
+        "es": "El código privado del proyecto, o su enlace de invitación (Invitar gente → Compartir enlace de invitación). Guardado por Gladys, nunca registrado."
+      }
+    },
+    {
+      "key": "project_3_section",
+      "type": "section",
+      "label": {
+        "en": "Project 3 (optional)",
+        "fr": "Projet 3 (facultatif)",
+        "de": "Projekt 3 (optional)",
+        "es": "Proyecto 3 (opcional)"
+      }
+    },
+    {
+      "key": "project_3",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "label": {
+        "en": "Project identifier",
+        "fr": "Identifiant du projet",
+        "de": "Projektkennung",
+        "es": "Identificador del proyecto"
+      },
+      "description": {
+        "en": "As in the address of the project: .../<identifier>/. Can stay empty with an invitation link.",
+        "fr": "Comme dans l'adresse du projet : .../<identifiant>/. Peut rester vide avec un lien d'invitation.",
+        "de": "Wie in der Adresse des Projekts: .../<Kennung>/. Kann mit einem Einladungslink leer bleiben.",
+        "es": "Como en la dirección del proyecto: .../<identificador>/. Puede quedar vacío con un enlace de invitación."
+      },
+      "placeholder": {
+        "en": "e.g. flatmates",
+        "fr": "ex. coloc",
+        "de": "z. B. wg",
+        "es": "p. ej. piso"
+      }
+    },
+    {
+      "key": "code_3",
+      "type": "secret",
+      "required": false,
+      "label": {
+        "en": "Private code or invitation link",
+        "fr": "Code d'accès ou lien d'invitation",
+        "de": "Privater Code oder Einladungslink",
+        "es": "Código privado o enlace de invitación"
+      },
+      "description": {
+        "en": "The private code of the project, or its invitation link (Invite people → Share an invitation link). Kept by Gladys, never logged.",
+        "fr": "Le code d'accès du projet, ou son lien d'invitation (Inviter des gens → Partager un lien d'invitation). Gardé par Gladys, jamais journalisé.",
+        "de": "Der private Code des Projekts oder sein Einladungslink (Leute einladen → Einladung verschicken). Von Gladys gespeichert, nie protokolliert.",
+        "es": "El código privado del proyecto, o su enlace de invitación (Invitar gente → Compartir enlace de invitación). Guardado por Gladys, nunca registrado."
+      }
+    },
+    {
+      "key": "options",
+      "type": "section",
+      "label": {
+        "en": "Options",
+        "fr": "Options",
+        "de": "Optionen",
+        "es": "Opciones"
+      }
+    },
+    {
+      "key": "refresh_interval",
+      "type": "select",
+      "required": false,
+      "default": "5",
+      "label": {
+        "en": "Reading interval",
+        "fr": "Intervalle de lecture",
+        "de": "Leseintervall",
+        "es": "Intervalo de lectura"
+      },
+      "description": {
+        "en": "Two requests per project and per reading.",
+        "fr": "Deux requêtes par projet et par lecture.",
+        "de": "Zwei Anfragen pro Projekt und Lesevorgang.",
+        "es": "Dos peticiones por proyecto y por lectura."
+      },
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "2",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        },
+        {
+          "value": "5",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "en": "15 minutes",
+            "fr": "15 minutes",
+            "de": "15 Minuten",
+            "es": "15 minutos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 minutes",
+            "fr": "30 minutes",
+            "de": "30 Minuten",
+            "es": "30 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
+      "key": "language",
+      "type": "select",
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "label": {
+        "en": "Language of the names and sentences",
+        "fr": "Langue des noms et des phrases",
+        "de": "Sprache der Namen und Sätze",
+        "es": "Idioma de los nombres y frases"
+      },
+      "description": {
+        "en": "Feature names (fixed when the device is added) and sentences of the scenes.",
+        "fr": "Noms des fonctionnalités (figés à l'ajout de l'appareil) et phrases des scènes.",
+        "de": "Namen der Funktionen (beim Hinzufügen festgelegt) und Sätze der Szenen.",
+        "es": "Nombres de las funciones (fijados al añadir el dispositivo) y frases de las escenas."
+      },
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check_now",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "new_expense",
+      "label": {
+        "en": "I Hate Money: new expense",
+        "fr": "I Hate Money : nouvelle dépense",
+        "de": "I Hate Money: neue Ausgabe",
+        "es": "I Hate Money: nuevo gasto"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "An expense was added to a project (not a reimbursement, nor an expense added by the scene action). Seen at the next reading.",
+        "fr": "Une dépense a été ajoutée dans un projet (pas un remboursement, ni une dépense de l'action de scène). Vue à la lecture suivante.",
+        "de": "Eine Ausgabe wurde einem Projekt hinzugefügt (keine Rückzahlung, keine Ausgabe der Szenenaktion). Bei der nächsten Abfrage erkannt.",
+        "es": "Se añadió un gasto a un proyecto (no un reembolso, ni un gasto de la acción de escena). Detectado en la siguiente lectura."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Project",
+            "fr": "Projet",
+            "de": "Projekt",
+            "es": "Proyecto"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "key": "paid_by",
+          "type": "string",
+          "label": {
+            "en": "Paid by (name of the participant)",
+            "fr": "Payée par (nom du participant)",
+            "de": "Bezahlt von (Name des Teilnehmers)",
+            "es": "Pagado por (nombre del participante)"
+          },
+          "placeholder": {
+            "en": "e.g. Camille",
+            "fr": "ex. Camille",
+            "de": "z. B. Camille",
+            "es": "p. ej. Camille"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "description",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Description",
+            "fr": "Description",
+            "de": "Beschreibung",
+            "es": "Descripción"
+          }
+        },
+        {
+          "key": "amount",
+          "type": "number",
+          "label": {
+            "en": "Amount",
+            "fr": "Montant",
+            "de": "Betrag",
+            "es": "Importe"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency (EUR, USD…)",
+            "fr": "Devise (EUR, USD…)",
+            "de": "Währung (EUR, USD…)",
+            "es": "Divisa (EUR, USD…)"
+          }
+        },
+        {
+          "key": "paid_by",
+          "type": "string",
+          "label": {
+            "en": "Paid by",
+            "fr": "Payée par",
+            "de": "Bezahlt von",
+            "es": "Pagado por"
+          }
+        },
+        {
+          "key": "for_whom",
+          "type": "string",
+          "label": {
+            "en": "For whom",
+            "fr": "Pour qui",
+            "de": "Für wen",
+            "es": "Para quién"
+          }
+        },
+        {
+          "key": "project",
+          "type": "string",
+          "label": {
+            "en": "Project",
+            "fr": "Projet",
+            "de": "Projekt",
+            "es": "Proyecto"
+          }
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "add_expense",
+      "label": {
+        "en": "I Hate Money: add an expense",
+        "fr": "I Hate Money : ajouter une dépense",
+        "de": "I Hate Money: Ausgabe hinzufügen",
+        "es": "I Hate Money: añadir un gasto"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "An expense paid by a participant, shared equally (by weight) between the participants chosen, or all of them.",
+        "fr": "Une dépense payée par un participant, partagée à parts égales (selon les parts) entre les participants choisis, ou tous.",
+        "de": "Eine Ausgabe, von einem Teilnehmer bezahlt, gleich (nach Gewicht) unter den gewählten Teilnehmern oder allen geteilt.",
+        "es": "Un gasto pagado por un participante, repartido por igual (según el peso) entre los participantes elegidos, o todos."
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "required": true,
+          "label": {
+            "en": "Project",
+            "fr": "Projet",
+            "de": "Projekt",
+            "es": "Proyecto"
+          }
+        },
+        {
+          "key": "description",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Description",
+            "fr": "Description",
+            "de": "Beschreibung",
+            "es": "Descripción"
+          },
+          "placeholder": {
+            "en": "e.g. Groceries",
+            "fr": "ex. Courses",
+            "de": "z. B. Einkauf",
+            "es": "p. ej. Compra"
+          }
+        },
+        {
+          "key": "amount",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Amount",
+            "fr": "Montant",
+            "de": "Betrag",
+            "es": "Importe"
+          },
+          "placeholder": {
+            "en": "e.g. 12.50",
+            "fr": "ex. 12,50",
+            "de": "z. B. 12,50",
+            "es": "p. ej. 12,50"
+          }
+        },
+        {
+          "key": "paid_by",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Paid by (name of the participant)",
+            "fr": "Payée par (nom du participant)",
+            "de": "Bezahlt von (Name des Teilnehmers)",
+            "es": "Pagado por (nombre del participante)"
+          },
+          "placeholder": {
+            "en": "e.g. Camille",
+            "fr": "ex. Camille",
+            "de": "z. B. Camille",
+            "es": "p. ej. Camille"
+          }
+        },
+        {
+          "key": "for_whom",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "For whom (names, separated by commas)",
+            "fr": "Pour qui (noms, séparés par des virgules)",
+            "de": "Für wen (Namen, durch Kommas getrennt)",
+            "es": "Para quién (nombres, separados por comas)"
+          },
+          "description": {
+            "en": "Empty: every active participant.",
+            "fr": "Vide : tous les participants actifs.",
+            "de": "Leer: alle aktiven Teilnehmer.",
+            "es": "Vacío: todos los participantes activos."
+          },
+          "placeholder": {
+            "en": "e.g. Camille, Léo",
+            "fr": "ex. Camille, Léo",
+            "de": "z. B. Camille, Léo",
+            "es": "p. ej. Camille, Léo"
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
+        },
+        {
+          "key": "bill_id",
+          "type": "string",
+          "label": {
+            "en": "Id of the bill",
+            "fr": "Identifiant de la dépense",
+            "de": "ID der Ausgabe",
+            "es": "Identificador del gasto"
+          }
+        },
+        {
+          "key": "amount",
+          "type": "number",
+          "label": {
+            "en": "Amount",
+            "fr": "Montant",
+            "de": "Betrag",
+            "es": "Importe"
+          }
+        }
+      ]
+    },
+    {
+      "key": "read_balances",
+      "label": {
+        "en": "I Hate Money: read the balances",
+        "fr": "I Hate Money : lire les soldes",
+        "de": "I Hate Money: Salden lesen",
+        "es": "I Hate Money: leer los saldos"
+      },
+      "description": {
+        "en": "Who owes what in a project (or every project added to Gladys), as a sentence to send or read aloud.",
+        "fr": "Qui doit quoi dans un projet (ou tous les projets ajoutés à Gladys), en une phrase à envoyer ou à lire à voix haute.",
+        "de": "Wer was schuldet in einem Projekt (oder allen zu Gladys hinzugefügten), als Satz zum Senden oder Vorlesen.",
+        "es": "Quién debe qué en un proyecto (o todos los proyectos añadidos a Gladys), en una frase para enviar o leer en voz alta."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Project",
+            "fr": "Projet",
+            "de": "Projekt",
+            "es": "Proyecto"
+          },
+          "description": {
+            "en": "Empty: every project added to Gladys.",
+            "fr": "Vide : tous les projets ajoutés à Gladys.",
+            "de": "Leer: alle zu Gladys hinzugefügten Projekte.",
+            "es": "Vacío: todos los proyectos añadidos a Gladys."
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "overview",
+      "label": {
+        "en": "I Hate Money balances",
+        "fr": "Soldes I Hate Money",
+        "de": "I-Hate-Money-Salden",
+        "es": "Saldos de I Hate Money"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Who owes what in a project, the total spent and the last expense.",
+        "fr": "Qui doit quoi dans un projet, le total dépensé et la dernière dépense.",
+        "de": "Wer was in einem Projekt schuldet, die Gesamtausgaben und die letzte Ausgabe.",
+        "es": "Quién debe qué en un proyecto, el total gastado y el último gasto."
+      },
+      "icon": "dollar-sign",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Project",
+            "fr": "Projet",
+            "de": "Projekt",
+            "es": "Proyecto"
+          },
+          "description": {
+            "en": "Empty: the first configured project added to Gladys.",
+            "fr": "Vide : le premier projet configuré ajouté à Gladys.",
+            "de": "Leer: das erste konfigurierte, zu Gladys hinzugefügte Projekt.",
+            "es": "Vacío: el primer proyecto configurado añadido a Gladys."
+          }
+        },
+        {
+          "key": "show_total",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the total spent",
+            "fr": "Afficher le total dépensé",
+            "de": "Gesamtausgaben anzeigen",
+            "es": "Mostrar el total gastado"
+          }
+        },
+        {
+          "key": "show_last_expense",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the last expense",
+            "fr": "Afficher la dernière dépense",
+            "de": "Letzte Ausgabe anzeigen",
+            "es": "Mostrar el último gasto"
+          }
+        }
+      ]
     }
   ]
 }

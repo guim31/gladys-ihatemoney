@@ -32,15 +32,20 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/app.js                        registers every SDK handler on the monitor (tests drive it too)
+src/monitor.js                    reading cycle (own timer), devices, states, scene trigger, status
+src/ihatemoney.js                 REST client of one project (project, bills, new bill)
+src/http.js                       fetch with deadline, body cap, no redirect, `maybeSent`
+src/devices.js                    the device of a project (balances, total, last expense)
+src/actions.js                    scene actions add_expense / read_balances, config action check_now
+src/widgets.js                    dashboard widget `overview`
+src/texts.js                      every text in en/fr/de/es, amounts and dates
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/store.js                      /data/ihatemoney.json: highest bill id seen, bills added by scenes
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (en and fr mandatory)
+test/                             node --test, against the SDK's fake Gladys and a fake I Hate Money
+test/fixtures/ihatemoney/         answers recorded from a real server (ihatemoney/ihatemoney 7.2)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -78,8 +83,8 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** is in English, French, German and Spanish: action messages,
+  manifest texts, and `docs/*.md`, kept in sync.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +264,33 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## I Hate Money (cette intégration)
+
+- API REST : `GET /api/projects/<id>` (nom, `default_currency`, membres avec leur `balance`),
+  `GET /api/projects/<id>/bills` (toutes les dépenses, sans pagination), `POST .../bills` en JSON
+  (`what`, `payer`, `payed_for` liste, `amount`, `date`, `bill_type`) → l'id en entier, HTTP 201.
+  Authentification basique `id:code privé`, ou `Authorization: Bearer <jeton>` d'un lien
+  d'invitation (`<serveur>/<projet>/join/<jeton>`, invalide dès que le code change).
+- Vérifié sur un vrai serveur (image `ihatemoney/ihatemoney` 7.2.1) : un mauvais code **et** un projet
+  inconnu répondent tous deux 401 ; un 400 porte les erreurs du formulaire par champ
+  (`{"payer": ["Not a valid choice."]}`) ; un participant désactivé ne peut ni payer ni être
+  bénéficiaire ; les soldes sont des flottants à arrondir (`754.2358333333333`) ; un montant négatif
+  est accepté par le serveur (l'action le refuse) ; la réponse du projet contient `contact_email`, jamais
+  gardé.
+- Les ids de dépenses croissent sur **tout le serveur** (`sqlite_autoincrement`) et `creation_date`
+  n'est qu'un jour : la nouveauté se mesure à l'id le plus haut vu par projet, gardé dans `/data`. La
+  première lecture d'un projet sert de point de départ ; au-delà de 5 nouvelles dépenses en une
+  lecture, seules les 5 plus récentes déclenchent.
+- Devise `XXX` = projet sans devise : ni unité ni suffixe. EUR/USD/GBP ont leur unité Gladys, les
+  autres devises vont dans le nom de l'appareil.
+- Un participant ajouté ajoute une fonctionnalité (`balance_<id>`) : « Mettre à jour » dans Découverte.
+  Les noms de fonctionnalités sont ceux des participants, dédoublonnés contre les autres noms.
+- Les journaux ne nomment les projets que par leur rang (« project 1 ») : l'identifiant de projet est
+  l'identifiant de connexion.
+- Anti-boucle de `add_expense` : l'empreinte (projet, payeur, montant, libellé, bénéficiaires) est
+  posée dans `data.pending` **avant** le POST et gardée 24 h si la réponse se perd ; une lecture qui
+  trouve la dépense (pendant la requête, ou après une réponse perdue) la range dans `created` sans
+  déclencher ; une empreinte en échec absente d'une lecture faite plus d'une minute après est
+  oubliée (la dépense n'a pas été créée). Lectures à 8 s de délai (écriture 20 s), et un serveur injoignable n'est attendu qu'une
+  fois par cycle : `check_now` doit tenir dans ses 60 s.

@@ -1,0 +1,66 @@
+[
+  {
+    "id": 11,
+    "payer_id": 9,
+    "owers": [
+      {
+        "id": 8,
+        "name": "Camille",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 9,
+        "name": "Léo",
+        "weight": 1.0,
+        "activated": true
+      }
+    ],
+    "amount": 136.6,
+    "date": "2026-08-03",
+    "creation_date": "2026-12-24",
+    "what": "Remontées",
+    "bill_type": "Expense",
+    "external_link": "",
+    "original_currency": "CHF",
+    "converted_amount": 136.6
+  },
+  {
+    "id": 10,
+    "payer_id": 8,
+    "owers": [
+      {
+        "id": 8,
+        "name": "Camille",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 9,
+        "name": "Léo",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 10,
+        "name": "Alex",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 11,
+        "name": "Sam",
+        "weight": 1.0,
+        "activated": true
+      }
+    ],
+    "amount": 880.0,
+    "date": "2026-08-02",
+    "creation_date": "2026-12-24",
+    "what": "Chalet",
+    "bill_type": "Expense",
+    "external_link": "",
+    "original_currency": "CHF",
+    "converted_amount": 880.0
+  }
+]

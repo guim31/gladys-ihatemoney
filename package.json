@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-ihatemoney",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Gladys Assistant integration for I Hate Money: shared budgets, balances, new expenses and expenses added from scenes.",
   "type": "module",
   "main": "index.js",
   "scripts": {

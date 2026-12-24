@@ -1,0 +1,37 @@
+{
+  "id": "vacances",
+  "name": "Vacances Valais",
+  "contact_email": "someone@example.com",
+  "logging_preference": 1,
+  "members": [
+    {
+      "id": 8,
+      "name": "Camille",
+      "weight": 1.0,
+      "activated": true,
+      "balance": 591.7
+    },
+    {
+      "id": 9,
+      "name": "Léo",
+      "weight": 1.0,
+      "activated": true,
+      "balance": -151.70000000000002
+    },
+    {
+      "id": 10,
+      "name": "Alex",
+      "weight": 1.0,
+      "activated": true,
+      "balance": -220.0
+    },
+    {
+      "id": 11,
+      "name": "Sam",
+      "weight": 1.0,
+      "activated": true,
+      "balance": -220.0
+    }
+  ],
+  "default_currency": "CHF"
+}

@@ -1,0 +1,168 @@
+[
+  {
+    "id": 9,
+    "payer_id": 7,
+    "owers": [
+      {
+        "id": 4,
+        "name": "Camille",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 5,
+        "name": "Léo",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 6,
+        "name": "Alex",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 7,
+        "name": "Sam",
+        "weight": 1.0,
+        "activated": false
+      }
+    ],
+    "amount": 86.4,
+    "date": "2026-12-18",
+    "creation_date": "2026-12-24",
+    "what": "Électricité",
+    "bill_type": "Expense",
+    "external_link": "",
+    "original_currency": "EUR",
+    "converted_amount": 86.4
+  },
+  {
+    "id": 8,
+    "payer_id": 7,
+    "owers": [
+      {
+        "id": 4,
+        "name": "Camille",
+        "weight": 1.0,
+        "activated": true
+      }
+    ],
+    "amount": 100.0,
+    "date": "2026-12-15",
+    "creation_date": "2026-12-24",
+    "what": "Sam rembourse Camille",
+    "bill_type": "Reimbursement",
+    "external_link": "",
+    "original_currency": "EUR",
+    "converted_amount": 100.0
+  },
+  {
+    "id": 6,
+    "payer_id": 5,
+    "owers": [
+      {
+        "id": 4,
+        "name": "Camille",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 5,
+        "name": "Léo",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 6,
+        "name": "Alex",
+        "weight": 1.0,
+        "activated": true
+      }
+    ],
+    "amount": 42.5,
+    "date": "2026-12-12",
+    "creation_date": "2026-12-24",
+    "what": "Courses Biocoop",
+    "bill_type": "Expense",
+    "external_link": "",
+    "original_currency": "EUR",
+    "converted_amount": 42.5
+  },
+  {
+    "id": 7,
+    "payer_id": 6,
+    "owers": [
+      {
+        "id": 4,
+        "name": "Camille",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 5,
+        "name": "Léo",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 6,
+        "name": "Alex",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 7,
+        "name": "Sam",
+        "weight": 1.0,
+        "activated": false
+      }
+    ],
+    "amount": 39.99,
+    "date": "2026-12-05",
+    "creation_date": "2026-12-24",
+    "what": "Internet",
+    "bill_type": "Expense",
+    "external_link": "",
+    "original_currency": "EUR",
+    "converted_amount": 39.99
+  },
+  {
+    "id": 5,
+    "payer_id": 4,
+    "owers": [
+      {
+        "id": 4,
+        "name": "Camille",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 5,
+        "name": "Léo",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 6,
+        "name": "Alex",
+        "weight": 1.0,
+        "activated": true
+      },
+      {
+        "id": 7,
+        "name": "Sam",
+        "weight": 1.0,
+        "activated": false
+      }
+    ],
+    "amount": 1200.0,
+    "date": "2026-12-01",
+    "creation_date": "2026-12-24",
+    "what": "Loyer de décembre",
+    "bill_type": "Expense",
+    "external_link": "",
+    "original_currency": "EUR",
+    "converted_amount": 1200.0
+  }
+]

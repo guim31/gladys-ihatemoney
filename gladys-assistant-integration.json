@@ -687,10 +687,10 @@
             "es": "Proyecto"
           },
           "description": {
-            "en": "Empty: the first project added.",
-            "fr": "Vide : le premier projet ajouté.",
-            "de": "Leer: das erste hinzugefügte Projekt.",
-            "es": "Vacío: el primer proyecto añadido."
+            "en": "Empty: the first configured project added to Gladys.",
+            "fr": "Vide : le premier projet configuré ajouté à Gladys.",
+            "de": "Leer: das erste konfigurierte, zu Gladys hinzugefügte Projekt.",
+            "es": "Vacío: el primer proyecto configurado añadido a Gladys."
           }
         },
         {

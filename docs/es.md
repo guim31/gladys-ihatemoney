@@ -73,7 +73,7 @@ el dispositivo en la pestaña **Descubrir**.
 ## Widget de panel
 
 Añada el widget **Saldos de I Hate Money** a un panel y elija el proyecto en sus ajustes (vacío: el
-primer proyecto añadido). Muestra los participantes, los saldos más grandes primero (ocho como
+primer proyecto configurado que está añadido a Gladys). Muestra los participantes, los saldos más grandes primero (ocho como
 máximo), el total gastado, el último gasto y la hora de la última lectura. El total y el último gasto
 pueden ocultarse en los ajustes del widget.
 

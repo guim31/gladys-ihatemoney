@@ -163,7 +163,8 @@ export const FAILURES = {
     unknownParticipant: (p) => `No participant named "${p.name}" in ${p.project}.`,
     inactive: (p) => `${p.name} is deactivated in ${p.project}: reactivate them first.`,
     duplicate: 'The same expense was just sent: it is not sent twice.',
-    refused: (p) => `I Hate Money refused the expense (${p.fields}).`,
+    refused:
+      'I Hate Money refused the expense: check the payer and the participants in the project.',
     uncertain:
       'I Hate Money did not confirm the expense: check the project before trying again. It is not sent again.',
   },
@@ -175,7 +176,8 @@ export const FAILURES = {
     unknownParticipant: (p) => `Aucun participant nommé « ${p.name} » dans ${p.project}.`,
     inactive: (p) => `${p.name} est désactivé dans ${p.project} : réactivez-le d'abord.`,
     duplicate: 'La même dépense vient d’être envoyée : elle ne part pas deux fois.',
-    refused: (p) => `I Hate Money a refusé la dépense (${p.fields}).`,
+    refused:
+      'I Hate Money a refusé la dépense : vérifiez le payeur et les participants dans le projet.',
     uncertain:
       "I Hate Money n'a pas confirmé la dépense : vérifiez le projet avant de recommencer. Elle n'est pas renvoyée.",
   },
@@ -187,7 +189,8 @@ export const FAILURES = {
     unknownParticipant: (p) => `Kein Teilnehmer namens „${p.name}“ in ${p.project}.`,
     inactive: (p) => `${p.name} ist in ${p.project} deaktiviert: aktiviere die Person zuerst.`,
     duplicate: 'Dieselbe Ausgabe wurde gerade gesendet: sie wird nicht zweimal gesendet.',
-    refused: (p) => `I Hate Money hat die Ausgabe abgelehnt (${p.fields}).`,
+    refused:
+      'I Hate Money hat die Ausgabe abgelehnt: prüfe den Zahler und die Teilnehmer im Projekt.',
     uncertain:
       'I Hate Money hat die Ausgabe nicht bestätigt: prüfe das Projekt, bevor du es erneut versuchst; sie wird nicht erneut gesendet.',
   },
@@ -199,7 +202,8 @@ export const FAILURES = {
     unknownParticipant: (p) => `Ningún participante llamado «${p.name}» en ${p.project}.`,
     inactive: (p) => `${p.name} está desactivado en ${p.project}: reactívelo primero.`,
     duplicate: 'El mismo gasto se acaba de enviar: no se envía dos veces.',
-    refused: (p) => `I Hate Money rechazó el gasto (${p.fields}).`,
+    refused:
+      'I Hate Money rechazó el gasto: compruebe el pagador y los participantes en el proyecto.',
     uncertain:
       'I Hate Money no confirmó el gasto: compruebe el proyecto antes de volver a intentarlo. No se vuelve a enviar.',
   },

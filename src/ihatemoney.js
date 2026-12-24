@@ -38,6 +38,9 @@ export class IhmError extends Error {
   }
 }
 
+const READ_TIMEOUT_MS = 8000;
+const WRITE_TIMEOUT_MS = 20000;
+
 export const round2 = (value) => Math.round(Number(value) * 100) / 100;
 
 export class IhmClient {
@@ -65,6 +68,8 @@ export class IhmClient {
       response = await this.request(`${this.base}${path}`, {
         method,
         headers,
+        // Readings give up sooner: three projects must fit in an action of 60 s.
+        timeoutMs: method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS,
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch (err) {

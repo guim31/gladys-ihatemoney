@@ -44,6 +44,8 @@ export const DEFAULT_TIMINGS = {
 // fires the most recent ones only: a scene per expense would flood.
 export const MAX_FIRED_PER_READING = 5;
 const CREATED_DAYS = 7;
+// How long an expense of the scene action not confirmed yet is expected in a reading.
+const PENDING_MS = DAY;
 
 export class Monitor {
   /**
@@ -72,6 +74,8 @@ export class Monitor {
     // The recent add_expense requests (src/actions.js), against a scene run twice.
     this.attempts = [];
     this.discovered = null;
+    // Whether the last list published held devices (an empty one clears it).
+    this.publishedDevices = false;
     this.statusMessage = undefined;
     this.cycleTimer = null;
     this.running = null;
@@ -111,6 +115,7 @@ export class Monitor {
         ...emptyData(),
         projects: object(saved.projects),
         created: object(saved.created),
+        pending: Array.isArray(saved.pending) ? saved.pending : [],
       };
     }
     this.configure(config);
@@ -264,9 +269,19 @@ export class Monitor {
     const now = this.now();
     this.lastCycleAt = now;
     if (!this.configProblem) {
+      let unreachable = null;
       for (const entry of this.projects) {
-        if (entry.client) {
-          await this.readProject(entry, now);
+        if (!entry.client) {
+          continue;
+        }
+        if (unreachable) {
+          // The same server: not waited for once more.
+          entry.problem = unreachable;
+          continue;
+        }
+        const err = await this.readProject(entry, now);
+        if (err?.kind === 'network') {
+          unreachable = entry.problem;
         }
       }
     }
@@ -296,7 +311,7 @@ export class Monitor {
     } catch (err) {
       entry.problem = problemOf(err);
       this.failed(key, 'warn', `Project ${entry.slot}: ${err.message}`);
-      return;
+      return err;
     }
     entry.problem = null;
     entry.lastSuccessAt = this.now();
@@ -307,6 +322,7 @@ export class Monitor {
       `Project ${entry.slot}: ${project.members.length} participants, ${bills.length} bills`,
     );
     await this.checkBills(entry, bills, now);
+    return null;
   }
 
   async publishDiscovered() {
@@ -316,7 +332,8 @@ export class Monitor {
     const devices = this.entries().map((entry) =>
       buildDevice(this.gladys, entry.project, this.config.language),
     );
-    if (devices.length === 0) {
+    // No device at all: published once (empty) only to clear an older list.
+    if (devices.length === 0 && !this.publishedDevices) {
       return;
     }
     const signature = JSON.stringify(devices);
@@ -326,6 +343,7 @@ export class Monitor {
     try {
       await this.gladys.publishDiscoveredDevices(devices);
       this.discovered = signature;
+      this.publishedDevices = devices.length > 0;
       this.recovered('discovery', 'Publishing the devices works again');
     } catch (err) {
       this.failed('discovery', 'warn', `Publishing the devices failed: ${err.message}`);
@@ -359,12 +377,11 @@ export class Monitor {
       // A text state is never empty, or Gladys ignores it.
       text: this.lastExpenseText(entry) ?? '–',
     });
-    if (last) {
-      states.push({
-        device_feature_external_id: ids.feature('last_expense_amount'),
-        state: last.converted,
-      });
-    }
+    states.push({
+      device_feature_external_id: ids.feature('last_expense_amount'),
+      // No expense left (all deleted): 0, not the amount of a deleted one.
+      state: last ? last.converted : 0,
+    });
     return states;
   }
 
@@ -426,7 +443,19 @@ export class Monitor {
           bill.type === BILL_TYPES.EXPENSE &&
           this.data.created[bill.id] === undefined,
       )
-      .sort((a, b) => a.id - b.id);
+      .sort((a, b) => a.id - b.id)
+      .filter((bill) => {
+        // An expense of the scene action whose answer is not back (in flight,
+        // or lost): recorded as such, it fires nothing.
+        const id = expenseKey(entry.project.id, bill.payerId, bill.amount, bill.what, bill.owerIds);
+        const pending = this.data.pending.find((item) => item.key === id);
+        if (!pending) {
+          return true;
+        }
+        this.data.pending = this.data.pending.filter((item) => item !== pending);
+        this.data.created[bill.id] = now;
+        return false;
+      });
     this.data.projects[key] = { highWater: Math.max(known.highWater, maxId), seenAt: now };
     if (fresh.length > MAX_FIRED_PER_READING) {
       logger.info(
@@ -480,6 +509,7 @@ export class Monitor {
 
   /** Forgets what is too old to matter. */
   prune(now) {
+    this.data.pending = this.data.pending.filter((item) => now - item.at < PENDING_MS);
     this.data.created = Object.fromEntries(
       Object.entries(this.data.created).filter(([, at]) => now - at < CREATED_DAYS * DAY),
     );
@@ -580,5 +610,15 @@ export function problemOf(err) {
 }
 
 function emptyData() {
-  return { version: 1, projects: {}, created: {} };
+  return { version: 1, projects: {}, created: {}, pending: [] };
 }
+
+/** What identifies an expense: project, payer, amount, description, participants. */
+export const expenseKey = (projectId, payerId, amount, what, owerIds) =>
+  JSON.stringify([
+    String(projectId),
+    payerId,
+    Math.round(Number(amount) * 100),
+    String(what).trim().toLowerCase(),
+    [...owerIds].sort((a, b) => a - b),
+  ]);

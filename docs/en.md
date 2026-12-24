@@ -73,7 +73,7 @@ in the **Discover** tab.
 ## Dashboard widget
 
 Add the **I Hate Money balances** widget to a dashboard, and choose the project in its settings
-(empty: the first project added). It shows the participants, the largest balances first (eight at
+(empty: the first configured project that is added to Gladys). It shows the participants, the largest balances first (eight at
 most), the total spent and the last expense, and the time of the last reading. The total and the last
 expense can be hidden in the settings of the widget.
 

@@ -9,7 +9,7 @@ import { CONFIG_ACTION, SCENE_ACTIONS, addExpense, checkNow, readBalances } from
 import { normalizeConfig } from './config.js';
 import { Monitor } from './monitor.js';
 import { Store } from './store.js';
-import { STATUS, render } from './texts.js';
+import { ActionFailure, STATUS, render } from './texts.js';
 import { WIDGETS } from './widgets.js';
 
 const logger = createLogger({ name: 'ihatemoney-app' });
@@ -39,6 +39,10 @@ export function registerHandlers(gladys, options = {}) {
     (fn) =>
     async (...args) => {
       await ready;
+      if (!monitor.config) {
+        // The start failed (configuration unreadable): tried again at the next connection.
+        throw new ActionFailure(render(STATUS, 'initFailed'));
+      }
       return fn(...args);
     };
 

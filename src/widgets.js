@@ -122,7 +122,7 @@ export const WIDGETS = {
           color: WIDGET_COLORS.NEUTRAL,
         });
       }
-      const components = [{ type: 'text', variant: 'heading', text: clip(entry.name, 60) }];
+      const components = [{ type: 'text', variant: 'heading', text: clip(entry.name, 40) }];
       if (status.length > 0) {
         components.push({ type: 'status', items: status });
       }

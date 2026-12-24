@@ -74,7 +74,7 @@ jour** sur l'appareil dans l'onglet **Découverte**.
 ## Widget de tableau de bord
 
 Ajoutez le widget **Soldes I Hate Money** à un tableau de bord et choisissez le projet dans ses
-réglages (vide : le premier projet ajouté). Il montre les participants, les plus gros soldes d'abord
+réglages (vide : le premier projet configuré qui est ajouté à Gladys). Il montre les participants, les plus gros soldes d'abord
 (huit au plus), le total dépensé, la dernière dépense et l'heure de la dernière lecture. Le total et la
 dernière dépense peuvent être masqués dans les réglages du widget.
 

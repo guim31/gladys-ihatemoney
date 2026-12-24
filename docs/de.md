@@ -74,7 +74,7 @@ Ein später zum Projekt hinzugefügter Teilnehmer fügt eine Funktion hinzu: Gla
 ## Dashboard-Widget
 
 Füge das Widget **I-Hate-Money-Salden** zu einem Dashboard hinzu und wähle das Projekt in seinen
-Einstellungen (leer: das erste hinzugefügte Projekt). Es zeigt die Teilnehmer, die größten Salden
+Einstellungen (leer: das erste konfigurierte Projekt, das zu Gladys hinzugefügt ist). Es zeigt die Teilnehmer, die größten Salden
 zuerst (höchstens acht), die Gesamtausgaben, die letzte Ausgabe und die Uhrzeit der letzten Abfrage.
 Gesamtausgaben und letzte Ausgabe lassen sich in den Einstellungen des Widgets ausblenden.
 

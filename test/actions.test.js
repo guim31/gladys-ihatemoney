@@ -157,7 +157,7 @@ test('add_expense: the server refusing the form says which field', async (t) => 
   w.api.projects.lilas.members[0].activated = false;
   const ack = await add(w);
   assert.equal(ack.success, false);
-  assert.match(ack.error.en, /refused the expense \(payer, payed_for\)/);
+  assert.match(ack.error.en, /refused the expense: check the payer and the participants/);
 });
 
 test('add_expense: a code refused since is told', async (t) => {
@@ -203,4 +203,51 @@ test('check_now: what the projects hold, or the problem in red', async (t) => {
   const down = await w.fake.action('check_now', {});
   assert.equal(down.success, false);
   assert.match(down.error.fr, /ne répond pas pour Coloc des Lilas/);
+});
+
+test('an expense of the scene action fires nothing, even when its answer is lost', async (t) => {
+  const w = await world(t);
+  w.api.create = 'timeout';
+  assert.equal((await add(w, { description: 'Perdue' })).success, false);
+  // Created on the server: the next reading recognizes it.
+  await cycle(w);
+  assert.equal(w.fake.sceneEvents.length, 0);
+  // And a later expense of someone else still fires.
+  w.api.addBill('lilas', { what: 'Gaz', payer: 5, owers: [4, 5], amount: 20 });
+  await cycle(w);
+  assert.deepEqual(
+    w.fake.sceneEvents.map((event) => event.data.description),
+    ['Gaz'],
+  );
+});
+
+test('an expense of the scene action read while its request is in flight fires nothing', async (t) => {
+  const w = await world(t);
+  const request = w.api.request;
+  w.api.request = async (url, options) => {
+    const answer = await request(url, options);
+    if (options.method === 'POST') {
+      // A reading (timer, another scene) runs before the answer is back.
+      w.clock.advance(5 * 60 * 1000);
+      await w.monitor.runCycle();
+    }
+    return answer;
+  };
+  assert.equal((await add(w, { description: 'En vol' })).success, true);
+  await cycle(w);
+  assert.equal(w.fake.sceneEvents.length, 0);
+  assert.deepEqual(w.monitor.data.pending, []);
+});
+
+test('a refused code on one project is told for that project', async (t) => {
+  const w = await world(t, { config: { ...TWO_PROJECTS, project_3: 'solo' } });
+  w.monitor.projects[1].problem = 'unauthorized';
+  const ack = await w.fake.sceneAction('add_expense', {
+    device: deviceOf(w, 'vacances').external_id,
+    description: 'Fondue',
+    amount: '10',
+    paid_by: 'Camille',
+  });
+  assert.equal(ack.success, false);
+  assert.match(ack.error.en, /private code of the project Vacances Valais/);
 });

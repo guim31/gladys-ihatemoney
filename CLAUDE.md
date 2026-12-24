@@ -288,3 +288,8 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
   Les noms de fonctionnalités sont ceux des participants, dédoublonnés contre les autres noms.
 - Les journaux ne nomment les projets que par leur rang (« project 1 ») : l'identifiant de projet est
   l'identifiant de connexion.
+- Anti-boucle de `add_expense` : l'empreinte (projet, payeur, montant, libellé, bénéficiaires) est
+  posée dans `data.pending` **avant** le POST et gardée 24 h si la réponse se perd ; une lecture qui
+  trouve la dépense (pendant la requête, ou après une réponse perdue) la range dans `created` sans
+  déclencher. Lectures à 8 s de délai (écriture 20 s), et un serveur injoignable n'est attendu qu'une
+  fois par cycle : `check_now` doit tenir dans ses 60 s.

@@ -13,6 +13,7 @@
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
+import { expenseKey } from './monitor.js';
 import {
   ActionFailure,
   PHRASES,
@@ -105,7 +106,9 @@ async function projectOf(monitor, externalId) {
   }
   // The last values are good enough to find the participants, but not a refused code.
   if (entry.problem === 'unauthorized' || entry.problem === 'incomplete') {
-    throw new ActionFailure(monitor.problemMessage());
+    throw new ActionFailure(
+      render(STATUS, entry.problem, { slot: entry.slot, project: entry.project.name }),
+    );
   }
   return entry;
 }
@@ -153,13 +156,13 @@ export async function addExpense(monitor, fields = {}) {
   // Checks and record without any await in between: the same scene run twice
   // at the same time cannot send it twice.
   const now = monitor.now();
-  const key = JSON.stringify([
+  const key = expenseKey(
     project.id,
     payer.id,
     amount,
-    what.toLowerCase(),
-    owers.map((member) => member.id).sort((a, b) => a - b),
-  ]);
+    what,
+    owers.map((member) => member.id),
+  );
   monitor.attempts = (monitor.attempts ?? []).filter((attempt) => now - attempt.at < DUPLICATE_MS);
   if (monitor.attempts.some((attempt) => attempt.key === key)) {
     logger.warn(`Add expense in project ${entry.slot}: refused, the same one was just sent`);
@@ -167,6 +170,14 @@ export async function addExpense(monitor, fields = {}) {
   }
   const attempt = { key, at: now };
   monitor.attempts.push(attempt);
+  // In flight until the answer, and kept when unconfirmed: the reading that
+  // finds this expense (during the request, or after a lost answer) records
+  // it as added by a scene, and fires nothing.
+  const pending = { key, at: now };
+  monitor.data.pending.push(pending);
+  const forget = () => {
+    monitor.data.pending = monitor.data.pending.filter((item) => item !== pending);
+  };
 
   let id;
   try {
@@ -182,17 +193,20 @@ export async function addExpense(monitor, fields = {}) {
     if (err.maybeSent !== false) {
       // Kept in the attempts: the same expense stays refused for two minutes.
       logger.warn(`Add expense in project ${entry.slot}: not confirmed (${kind}), not sent again`);
+      monitor.store.save(monitor.data);
       fail('uncertain');
     }
     // Certainly not created: it may be sent again at once.
     monitor.attempts = monitor.attempts.filter((item) => item !== attempt);
+    forget();
     logger.warn(`Add expense in project ${entry.slot}: refused (${kind})`);
     if (kind === 'unauthorized') {
       fail('unauthorized', { slot: entry.slot, project: projectName }, STATUS);
     }
-    fail('refused', { fields: (err.fields ?? []).join(', ') || kind });
+    fail('refused');
   }
   // Fires no "new expense" trigger: a scene adding an expense on one would loop.
+  forget();
   monitor.data.created[id] = now;
   monitor.store.save(monitor.data);
   logger.info(`Expense #${id} added in project ${entry.slot} by a scene`);

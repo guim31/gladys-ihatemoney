@@ -208,6 +208,7 @@ test('a project without bills: its first expense is news', async (t) => {
   const w = await world(t, { clock, api });
   await createAll(w);
   assert.equal(last(w, 'lilas', 'last_expense'), '–');
+  assert.equal(last(w, 'lilas', 'last_expense_amount'), 0);
   assert.equal(last(w, 'lilas', 'total_spent'), 0);
   api.addBill('lilas', { what: 'Premier', payer: 4, owers: [4, 5], amount: 10 });
   await cycle(w);
@@ -304,4 +305,20 @@ test('a new participant adds a feature to the device (Gladys proposes "Update")'
     deviceOf(w, 'lilas').features.find((f) => f.external_id.endsWith('balance_12')).name,
     'Noa',
   );
+});
+
+test('the server unreachable: the other projects are not waited for once more', async (t) => {
+  const w = await world(t, { config: TWO_PROJECTS });
+  w.api.down = 'network';
+  const before = w.api.requests.length;
+  await cycle(w);
+  assert.equal(w.api.requests.length, before + 1);
+  assert.equal(w.monitor.projects[1].problem, 'unavailable');
+});
+
+test('every project removed: the Discover list is emptied', async (t) => {
+  const w = await world(t);
+  assert.equal(w.fake.discoveredDevices.length, 1);
+  await w.fake.configUpdated({ server_url: SERVER });
+  assert.equal(w.fake.discoveredDevices.length, 0);
 });
